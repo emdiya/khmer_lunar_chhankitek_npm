@@ -2,6 +2,10 @@
 
 ## 1.0.2
 
+- Adds GitHub Actions CI for Node 22/24 and manual npm trusted publishing with
+  OIDC, using the package version without requiring a Git tag.
+- Adds a portable dependency lockfile, npm repository metadata, and
+  `npm run test:package` for isolated archive consumer checks.
 - Adds `formatKhmerGregorianDate(date)` and a complete Khmer quick-start demo.
 - Adds `npm run demo -- YYYY-MM-DD`, with one shared date for every output.
 - Documents the exact Jest commands for the Khmer example and all formatting

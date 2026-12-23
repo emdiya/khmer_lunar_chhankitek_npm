@@ -210,6 +210,7 @@ Node's `Buffer`.
 npm run test:js
 npm run test:ts
 npm run test:types
+npm run test:package
 ```
 
 The bundled data was checked against the local Dart source for all 73,414
@@ -264,3 +265,9 @@ npm run benchmark
 
 It reports warmed call timings and package load time in fresh Node processes.
 Results depend on your machine and Node version.
+
+## Continuous Integration
+
+GitHub Actions tests Node 22 and 24, runs Jest and TypeScript checks, and tests
+the packed archive from an isolated consumer project. Maintainer setup for npm
+trusted publishing is documented in [.github/RELEASING.md](.github/RELEASING.md).

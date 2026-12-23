@@ -3,6 +3,14 @@
   "version": "1.0.2",
   "description": "Khmer lunar calendar and observances for 1900\u20132100",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emdiya/khmer_lunar_chhankitek_npm.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "main": "index.js",
   "types": "index.d.ts",
   "files": [
@@ -15,6 +23,7 @@
     "demo": "node examples/quick-start.js",
     "benchmark": "node tools/benchmark.js",
     "test": "npm run test:types && jest --runInBand",
+    "test:package": "node tools/test-package.js",
     "test:types": "tsc -p tsconfig.test.json",
     "test:js": "jest --runInBand --selectProjects javascript",
     "test:ts": "npm run test:types && jest --runInBand --selectProjects typescript"
