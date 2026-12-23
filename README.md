@@ -3,7 +3,7 @@
 Khmer lunar calendar queries, Buddhist observance helpers, and Khmer lunar and
 Gregorian date formatting for JavaScript and TypeScript.
 
-Release version: **1.0.2**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
+Release version: **1.0.3**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Features
 
@@ -39,7 +39,7 @@ are integers.
 ## Installation
 
 ```sh
-npm install khmer-lunar-chhankitek@1.0.2
+npm install khmer-lunar-chhankitek@1.0.3
 ```
 
 ## Quick Start
@@ -269,5 +269,8 @@ Results depend on your machine and Node version.
 ## Continuous Integration
 
 GitHub Actions tests Node 22 and 24, runs Jest and TypeScript checks, and tests
-the packed archive from an isolated consumer project. Maintainer setup for npm
+the packed archive from an isolated consumer project. After successful checks,
+pushes to `main` publish new package versions to npm using OIDC; versions already
+published are skipped. The package, README, and changelog versions must agree.
+Maintainer setup for npm
 trusted publishing is documented in [.github/RELEASING.md](.github/RELEASING.md).

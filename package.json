@@ -1,6 +1,6 @@
 {
   "name": "khmer-lunar-chhankitek",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Khmer lunar calendar and observances for 1900\u20132100",
   "license": "MIT",
   "repository": {
@@ -20,6 +20,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
+    "check:release": "node tools/check-release.js",
     "demo": "node examples/quick-start.js",
     "benchmark": "node tools/benchmark.js",
     "test": "npm run test:types && jest --runInBand",

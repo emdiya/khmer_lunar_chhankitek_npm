@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3
+
+- Publishes new package versions automatically on pushes to `main` using npm
+  trusted publishing with OIDC, without manual version input or Git tags.
+- Skips publication when the package version already exists on npm.
+- Checks that package metadata, lockfile, README, and the latest changelog
+  heading agree before publication; registry errors fail rather than publish.
+
 ## 1.0.2
 
 - Adds GitHub Actions CI for Node 22/24 and manual npm trusted publishing with

@@ -1,12 +1,9 @@
 name: Publish to npm
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Exact version from package.json (for example, 1.0.2)'
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -32,23 +29,16 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
-      - name: Check release version and repository
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
-        run: |
-          node <<'NODE'
-          const assert = require('node:assert/strict')
-          const fs = require('node:fs')
-          const pkg = require('./package.json')
-          assert.equal(pkg.version, process.env.RELEASE_VERSION, 'Input must match package.json version')
-          assert.equal(pkg.repository.url, `git+https://github.com/${process.env.GITHUB_REPOSITORY}.git`)
-          assert.ok(fs.readFileSync('CHANGELOG.md', 'utf8').split('\n').includes(`## ${pkg.version}`), 'Missing changelog release heading')
-          NODE
       - name: Install npm with OIDC support
         run: npm install --global npm@11
       - run: npm ci
+      - run: npm run check:release
       - run: npm test
       - run: npm run test:package
+      - name: Check whether this version is already published
+        id: release
+        run: node tools/check-release.js --registry
       - name: Publish using npm trusted publishing
+        if: steps.release.outputs.should_publish == 'true'
         run: npm publish --access public
 
