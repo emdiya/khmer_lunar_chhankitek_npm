@@ -1,0 +1,30 @@
+# Changelog
+
+## 1.0.2
+
+- Adds `formatKhmerGregorianDate(date)` and a complete Khmer quick-start demo.
+- Adds `npm run demo -- YYYY-MM-DD`, with one shared date for every output.
+- Documents the exact Jest commands for the Khmer example and all formatting
+  tests, including the seven-line console output.
+- Tests Gregorian formatting for all 12 months, supported boundaries, and leap
+  day, with 59 tests across four suites in total.
+- Speeds up lookups by converting field dictionaries once, reading observance
+  flags directly, and decoding month/year rows without repeated date parsing.
+- Adds `npm run benchmark` for repeatable local performance measurements.
+- Provides offline Khmer lunar calendar lookups for Gregorian civil dates from
+  1900-01-01 through 2100-12-31, based on the Dart package
+  `khmer_lunar_chhankitek` version 1.0.2.
+- Exposes `day`, `month`, `year`, `isSilDay`, `isKorDay`, and `formatKhmer`,
+  with TypeScript declarations.
+- Includes lunar month metadata, Buddhist Era years, full/new moon flags,
+  Sil and Kor observances, and Khmer formatted dates.
+- Verified all 73,414 supported dates against the local Dart source, including
+  lunar fields, observance flags, and formatted output.
+- Includes Jest regression tests for observances and input boundaries.
+- Adds strict TypeScript consumer tests covering declarations, invalid argument
+  types, calendar collections, formatting, and observance helpers.
+- Adds full-range lunar continuity and observance consistency tests, timezone
+  checks, mutation isolation, and decoding without Node's `Buffer`.
+
+The separate Dart New Year calculator and standalone digit conversion utilities
+are excluded from this npm package.
