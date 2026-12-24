@@ -397,7 +397,7 @@ Results depend on your machine and Node version.
 
 ## Continuous Integration
 
-GitHub Actions is configured to test Node 22 and 24 on Linux, macOS, and Windows,
+GitHub Actions is configured to test Node 22 and 24 on Linux, Intel macOS, and Windows,
 run Jest and TypeScript checks, and test the packed archive from an isolated
 consumer project. A Linux Node 24 job also runs the headless Chrome checks. After successful checks,
 pushes to `main` publish new package versions to npm using OIDC; versions already

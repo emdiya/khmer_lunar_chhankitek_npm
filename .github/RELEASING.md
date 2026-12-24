@@ -4,7 +4,10 @@
 
 `ci.yml` runs on pushes to `main`, pull requests, and manual runs. It installs
 locked dependencies with `npm ci`, runs Jest and strict TypeScript checks on
-Node 22 and 24, and tests the packed archive in an isolated consumer project.
+Node 22 and 24 across Linux, Intel macOS (`macos-15-intel`), and Windows, and
+tests the packed archive in an isolated consumer project. The explicit Intel
+macOS label avoids the ARM64 runner pool that has reported capacity constraints.
+Runner availability remains controlled by GitHub.
 
 The archive checks cover CommonJS imports, ESM imports, and TypeScript types.
 You can run them locally with `npm run test:package`.
