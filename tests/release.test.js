@@ -66,3 +66,19 @@ test('rejects an unexpected registry response', async () => {
   const fetchRegistry = mocks.fn().mockResolvedValue({ status: 200, json: async () => ({ version: '0.0.0' }) })
   await expect(shouldPublish(validateRelease(directory), fetchRegistry)).rejects.toThrow('Unexpected npm registry version')
 })
+
+test('accepts Windows CRLF release files', () => {
+  for (const file of ['package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md']) {
+    const target = path.join(directory, file)
+    fs.writeFileSync(target, fs.readFileSync(target, 'utf8').replace(/\r?\n/g, '\r\n'))
+  }
+  expect(validateRelease(directory).version).toBe(require('../package.json').version)
+})
+
+test('still rejects a stale installation version with CRLF line endings', () => {
+  const target = path.join(directory, 'README.md')
+  fs.writeFileSync(target, fs.readFileSync(target, 'utf8')
+    .replace(/npm install khmer-lunar-chhankitek@[^\r\n]+/, 'npm install khmer-lunar-chhankitek@0.0.0')
+    .replace(/\r?\n/g, '\r\n'))
+  expect(() => validateRelease(directory)).toThrow('installation version')
+})

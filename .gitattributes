@@ -1,0 +1,2 @@
+# Keep source and generated distributions consistent across all checkout platforms.
+* text=auto eol=lf

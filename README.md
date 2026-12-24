@@ -294,7 +294,7 @@ Verified locally on Node.js **24.13.0**:
 
 | Check | Result |
 | --- | --- |
-| `npm test` | 145 tests passed across 6 suites |
+| `npm test` | 153 tests passed across 7 suites |
 | `npm run test:package` | CommonJS, native ESM, browser-global, and strict TypeScript Node16/Bundler checks passed |
 | `npm run test:browser` | All 73,414 dates agree between browser-global and native ESM builds; timezone, digit, and Web Worker checks passed |
 
@@ -320,6 +320,8 @@ After editing `index.js` or declarations, regenerate distributable builds:
 npm run build
 ```
 
+Release and generated-build checks accept LF and Windows CRLF line endings.
+Regression tests also verify that genuine stale content is still rejected.
 Tests and packaging reject stale generated files. All distributions are included
 in the archive, so consumers need no build step.
 

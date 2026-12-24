@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 function validateRelease(root, repository = 'emdiya/khmer_lunar_chhankitek_npm') {
-  const read = name => fs.readFileSync(path.join(root, name), 'utf8')
+  const read = name => fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n')
   const pkg = JSON.parse(read('package.json'))
   const lock = JSON.parse(read('package-lock.json'))
   const readme = read('README.md')
