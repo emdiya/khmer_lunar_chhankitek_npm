@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+- Adds native ESM and standalone browser-global builds, with matching TypeScript
+  declarations, explicit package exports, and generated-build checks.
+- Adds `toISODate` and `fromDate` with required timezone selection, plus Khmer
+  and Latin digit options for lunar/Gregorian formatting.
+- Adds timezone, DST, international date-line, browser, worker, package, and
+  TypeScript module-resolution tests; expands CI to Linux/macOS/Windows.
+- Corrects the horse zodiac spelling from មមីរ to មមី.
+- Speeds up observance helpers by avoiding result and text allocation, caches
+  calculated formatting and leap rules, and adds transition and cold-cache tests.
+- Replaces bundled calendar lookup data with traditional calendar calculations
+  ported from Dart, preserving all supported results and public APIs.
+- Verifies 145 tests across 6 suites on Node 24.13.0, plus packed-package
+  compatibility and real Chrome checks covering all 73,414 supported dates,
+  timezone conversion, digit formatting, and module Web Workers.
+
 ## 1.0.3
 
 - Publishes new package versions automatically on pushes to `main` using npm

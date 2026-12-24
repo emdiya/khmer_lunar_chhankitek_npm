@@ -1,6 +1,6 @@
 {
   "name": "khmer-lunar-chhankitek",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Khmer lunar calendar and observances for 1900\u20132100",
   "license": "MIT",
   "repository": {
@@ -15,24 +15,52 @@
   "types": "index.d.ts",
   "files": [
     "index.js",
+    "index.mjs",
+    "index.browser.js",
     "index.d.ts",
-    "calendar.json",
+    "index.d.mts",
     "CHANGELOG.md"
   ],
   "scripts": {
     "check:release": "node tools/check-release.js",
     "demo": "node examples/quick-start.js",
     "benchmark": "node tools/benchmark.js",
-    "test": "npm run test:types && jest --runInBand",
+    "test": "npm run check:build && npm run test:types && jest --runInBand",
     "test:package": "node tools/test-package.js",
     "test:types": "tsc -p tsconfig.test.json",
     "test:js": "jest --runInBand --selectProjects javascript",
-    "test:ts": "npm run test:types && jest --runInBand --selectProjects typescript"
+    "test:ts": "npm run test:types && jest --runInBand --selectProjects typescript",
+    "build": "node tools/build.js",
+    "check:build": "node tools/build.js --check",
+    "prepack": "npm run check:build",
+    "test:browser": "npm run check:build && node tools/test-browser.js"
   },
   "devDependencies": {
     "@types/node": "24.13.2",
     "typescript": "5.9.3",
     "jest": "29.7.0",
     "@jest/globals": "29.7.0"
+  },
+  "module": "index.mjs",
+  "sideEffects": [
+    "./index.browser.js"
+  ],
+  "unpkg": "index.browser.js",
+  "jsdelivr": "index.browser.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      },
+      "default": "./index.mjs"
+    },
+    "./browser": "./index.browser.js",
+    "./package.json": "./package.json",
+    "./index.js": "./index.js"
   }
 }

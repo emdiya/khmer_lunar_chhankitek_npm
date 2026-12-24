@@ -3,7 +3,7 @@
 Khmer lunar calendar queries, Buddhist observance helpers, and Khmer lunar and
 Gregorian date formatting for JavaScript and TypeScript.
 
-Release version: **1.0.3**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
+Release version: **1.1.0**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Features
 
@@ -12,10 +12,12 @@ Release version: **1.0.3**. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 - Buddhist observance helpers for ថ្ងៃសីល and ថ្ងៃកោរ
 - Lunar month metadata, Buddhist Era years, and full/new moon flags
 - Gregorian civil dates from 1900 through 2100
-- Offline lookup data with no runtime dependencies
-- Included TypeScript declarations
+- Rule-based calculation with no runtime dependencies or bundled calendar data
+- CommonJS, native ESM, browser script, and Web Worker builds
+- Explicit timezone conversion and Khmer/Latin digit formatting
+- Included TypeScript declarations for CommonJS and ESM
 
-The lookup tables follow the MIT-licensed Dart package
+The calendar rules are ported from the MIT-licensed Dart package
 [khmer_lunar_chhankitek 1.0.2](https://pub.dev/packages/khmer_lunar_chhankitek/versions/1.0.2).
 The npm API covers calendar queries and lunar/Gregorian formatting. The separate
 `KhmerNewYearCal` and standalone digit conversion utilities
@@ -30,17 +32,91 @@ from the Dart package are not included.
 | `year(year)` | `LunarDay[]` | Every day in a Gregorian year |
 | `isSilDay(date)` | `boolean` | Whether the date is ថ្ងៃសីល |
 | `isKorDay(date)` | `boolean` | Whether the date is ថ្ងៃកោរ |
-| `formatKhmer(date)` | `string` | Full Khmer lunar date text |
-| `formatKhmerGregorianDate(date)` | `string` | Gregorian date with Khmer digits and month name |
+| `formatKhmer(date, options?)` | `string` | Full Khmer lunar date text |
+| `formatKhmerGregorianDate(date, options?)` | `string` | Gregorian date with Khmer digits and month name |
+
+| `toISODate(value, { timeZone })` | `string` | Convert a Date or epoch milliseconds to a supported civil date |
+| `fromDate(value, { timeZone })` | `LunarDay` | Convert an instant and query its lunar date |
 
 Date arguments are Gregorian `YYYY-MM-DD` strings. Year and month arguments
-are integers.
+are integers. Timestamp conversion helpers accept a `Date` or epoch milliseconds
+and require an explicit timezone.
 
 ## Installation
 
 ```sh
-npm install khmer-lunar-chhankitek@1.0.3
+npm install khmer-lunar-chhankitek@1.1.0
 ```
+
+## Modules and Browsers
+
+CommonJS:
+
+```js
+const { day } = require('khmer-lunar-chhankitek')
+```
+
+Native ESM and TypeScript projects:
+
+```js
+import { day, fromDate } from 'khmer-lunar-chhankitek'
+
+const result = fromDate(new Date('2026-04-16T17:00:00Z'), {
+  timeZone: 'Asia/Phnom_Penh',
+})
+console.log(result.date) // 2026-04-17
+```
+
+For plain HTML, copy `index.browser.js` from the installed package into your
+public assets directory:
+
+```html
+<script src="/vendor/index.browser.js"></script>
+<script>
+  console.log(KhmerLunar.day('2026-04-16'))
+</script>
+```
+
+For native browser modules, serve the standalone `index.mjs` file:
+
+```html
+<script type="module">
+  import { day } from '/vendor/index.mjs'
+  console.log(day('2026-04-16'))
+</script>
+```
+
+The ESM file also runs in module Web Workers. Core calendar calculations need
+no Node APIs, DOM, network access, or `Intl`. Timestamp conversion additionally
+requires `Intl.DateTimeFormat` with timezone data. Supported timezone names
+follow the host runtime's timezone database; historical offsets may differ
+from today's offsets. The existing date-only string APIs stay timezone independent.
+Separate CommonJS, ESM, and script builds maintain separate private caches.
+
+## Timezones and Digit Options
+
+```js
+import { toISODate, fromDate, formatKhmer, formatKhmerGregorianDate } from 'khmer-lunar-chhankitek'
+
+const instant = new Date('2026-04-16T17:00:00Z')
+toISODate(instant, { timeZone: 'UTC' }) // '2026-04-16'
+toISODate(instant, { timeZone: 'Asia/Phnom_Penh' }) // '2026-04-17'
+fromDate(instant.getTime(), { timeZone: 'Asia/Phnom_Penh' }) // LunarDay for April 17
+
+formatKhmer('2026-04-16', { numberingSystem: 'latn' })
+// ថ្ងៃព្រហស្បតិ៍ 14រោច ខែចេត្រ ឆ្នាំមមី អដ្ឋស័ក ព.ស.2569
+formatKhmerGregorianDate('2026-04-16', { numberingSystem: 'latn' })
+// ថ្ងៃទី16 ខែមេសា ឆ្នាំ2026
+```
+
+`numberingSystem` accepts `khmr` (the default) or `latn`. It changes digits;
+the calendar names and wording remain Khmer. There is no English translation
+option. Formatting options leave `day(date).formatted` unchanged.
+
+Timestamp strings are deliberately excluded from `fromDate` and `toISODate`;
+construct a valid `Date` with an explicit offset or pass epoch milliseconds.
+Missing timezone options throw `TypeError`. Invalid instants, unknown timezone
+names, or resulting civil dates outside 1900–2100 throw `RangeError`.
 
 ## Quick Start
 
@@ -69,7 +145,7 @@ console.log(`${gregorianDate} ជា${isSil ? 'ថ្ងៃសីល' : isKor ? 
 Example output:
 
 ```text
-ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមីរ អដ្ឋស័ក ព.ស.២៥៦៩
+ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៦៩
 ថ្ងៃទី១៦ ខែមេសា ឆ្នាំ២០២៦
 Uposatha: true
 Days this month: 30
@@ -147,7 +223,7 @@ Example output:
   "isNewMoon": true,
   "beYear": 2569,
   "isKorDay": false,
-  "formatted": "ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមីរ អដ្ឋស័ក ព.ស.២៥៦៩"
+  "formatted": "ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៦៩"
 }
 ```
 
@@ -203,18 +279,65 @@ Jest runs the JavaScript regressions and TypeScript consumer tests. TypeScript
 tests compile under strict checking before running against the JavaScript
 package; they also check that invalid argument types are rejected.
 Tests cover all 73,414 supported dates for lunar continuity and observance
-consistency, plus timezone stability, mutation isolation, and decoding without
-Node's `Buffer`.
+consistency, plus timezone stability, mutation isolation, and calculation without
+Node APIs or data files.
 
 ```sh
 npm run test:js
 npm run test:ts
 npm run test:types
 npm run test:package
+npm run test:browser
 ```
 
-The bundled data was checked against the local Dart source for all 73,414
+Verified locally on Node.js **24.13.0**:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 145 tests passed across 6 suites |
+| `npm run test:package` | CommonJS, native ESM, browser-global, and strict TypeScript Node16/Bundler checks passed |
+| `npm run test:browser` | All 73,414 dates agree between browser-global and native ESM builds; timezone, digit, and Web Worker checks passed |
+
+The Khmer text printed by the formatting test is expected example output.
+These are local verification results; the configured CI matrix runs separately.
+Test counts may increase as coverage grows.
+
+The calculated results match the original Dart-derived data for all 73,414
 supported dates, including lunar fields, observance flags, and Khmer formatting.
+An exhaustive regression fingerprint preserves this comparison without a data file
+(with the intentional zodiac spelling correction to មមី).
+
+Browser tests use an installed Chrome/Chromium. Set `CHROME_BIN` if it is not
+in a standard macOS/Linux location. The runner uses a temporary localhost server
+and isolated browser profile, then removes both. It compares all 73,414 dates in
+native browser ESM and script builds, checks timezone/digit behavior, and runs a
+module Web Worker. Packed consumer checks cover CommonJS, native ESM, and strict
+TypeScript with Node16 and Bundler module resolution.
+
+After editing `index.js` or declarations, regenerate distributable builds:
+
+```sh
+npm run build
+```
+
+Tests and packaging reject stale generated files. All distributions are included
+in the archive, so consumers need no build step.
+
+### Verification Examples
+
+| Case | Input | Expected |
+| --- | --- | --- |
+| Gregorian leap year | `month(2000, 2).length` | `29` |
+| Gregorian century exception | `month(2100, 2).length` | `28` |
+| First repeated Asadh | `day('2026-06-15').lunarMonth.index` | `13` |
+| Second repeated Asadh | `day('2026-07-15').lunarMonth.index` | `14` |
+| Buddhist Era rollover | `day('2026-05-02').beYear` | `2570` |
+| Cambodia midnight | `toISODate(new Date('2026-04-16T17:00:00Z'), { timeZone: 'Asia/Phnom_Penh' })` | `2026-04-17` |
+| Invalid civil date | `day('2100-02-29')` | `RangeError` |
+
+`tests/international.test.js` adds DST gaps/overlaps, fractional timezone offsets,
+all host-supported named timezones, supported-range boundaries, cross-realm Date
+objects, invalid input rejection, and formatting/cache isolation checks.
 
 ### Test the Khmer Quick Start Example
 
@@ -227,7 +350,7 @@ npm run test:js -- --testPathPattern=formatting --testNamePattern='complete Khme
 The test prints and verifies all seven lines:
 
 ```text
-ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមីរ អដ្ឋស័ក ព.ស.២៥៦៩
+ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៦៩
 ថ្ងៃទី១៦ ខែមេសា ឆ្នាំ២០២៦
 Uposatha: true
 Days this month: 30
@@ -254,8 +377,11 @@ npm run demo -- 2000-02-29
 
 ## Performance
 
-Lookups decode only the requested fields. Month and year queries read sequential
-calendar rows, and returned objects are independent between calls.
+The calendar calculates lunar months from the 1900-01-01 anchor using traditional
+leap month and leap day rules. Requested years and leap rules are cached in memory. Formatted lunar strings
+are cached only when requested; observance helpers read lunar fields directly. Khmer New
+Year transitions are calculated with the Dart package’s solar arithmetic.
+Returned objects are independent between calls.
 
 Run the local benchmark from this repository:
 
@@ -263,13 +389,15 @@ Run the local benchmark from this repository:
 npm run benchmark
 ```
 
-It reports warmed call timings and package load time in fresh Node processes.
+It reports warmed call timings, first-date calculation timings with empty caches,
+and package load time in fresh Node processes.
 Results depend on your machine and Node version.
 
 ## Continuous Integration
 
-GitHub Actions tests Node 22 and 24, runs Jest and TypeScript checks, and tests
-the packed archive from an isolated consumer project. After successful checks,
+GitHub Actions is configured to test Node 22 and 24 on Linux, macOS, and Windows,
+run Jest and TypeScript checks, and test the packed archive from an isolated
+consumer project. A Linux Node 24 job also runs the headless Chrome checks. After successful checks,
 pushes to `main` publish new package versions to npm using OIDC; versions already
 published are skipped. The package, README, and changelog versions must agree.
 Maintainer setup for npm

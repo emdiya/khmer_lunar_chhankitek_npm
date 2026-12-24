@@ -16,7 +16,7 @@ test('matches the complete Khmer quick-start example', () => {
     `${gregorian} ជា${isSil ? 'ថ្ងៃសីល' : isKor ? 'ថ្ងៃកោរ' : 'ថ្ងៃធម្មតា'}`,
   ].join('\n')
   console.log('\n' + output + '\n')
-  expect(output).toBe(`ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមីរ អដ្ឋស័ក ព.ស.២៥៦៩
+  expect(output).toBe(`ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៦៩
 ថ្ងៃទី១៦ ខែមេសា ឆ្នាំ២០២៦
 Uposatha: true
 Days this month: 30

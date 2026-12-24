@@ -70,3 +70,37 @@ describe('Khmer observances and formatting', () => {
     expect(api.isKorDay('2026-03-10')).toBe(false)
   })
 })
+
+describe('traditional calendar transitions', () => {
+  test.each([
+    ['2026-06-14', 29, 7, false],
+    ['2026-06-15', 1, 13, true],
+    ['2026-07-14', 30, 13, true],
+    ['2026-07-15', 1, 14, true],
+    ['2026-08-13', 30, 14, true],
+    ['2026-08-14', 1, 9, false],
+  ])('repeated Asadh boundary %s', (date, lunarDay, index, isLeapMonth) => {
+    expect(api.day(date)).toMatchObject({ lunarDay, lunarMonth: { index, isLeapMonth } })
+  })
+
+  test.each([['2024-07-05', 29], ['2025-06-25', 30]])(
+    'Jesth month length for %s is %i', (date, length) => {
+      expect(api.day(date)).toMatchObject({
+        lunarDay: length, lunarMonth: { index: 7, lengthDays: length },
+        isNewMoon: true, isUposatha: true,
+      })
+      const previous = new Date(Date.parse(date) - 86400000).toISOString().slice(0, 10)
+      expect(api.isKorDay(previous)).toBe(true)
+    },
+  )
+
+  test('Buddhist Era changes after the full moon of Pisakh', () => {
+    expect(api.day('2026-05-01')).toMatchObject({ beYear: 2569, isFullMoon: true })
+    expect(api.day('2026-05-02')).toMatchObject({ beYear: 2570, lunarDay: 16 })
+  })
+
+  test('New Year calculation handles a time of 24:00 in 1916', () => {
+    expect(api.formatKhmer('1916-04-11')).toBe('ថ្ងៃអង្គារ ៩កើត ខែចេត្រ ឆ្នាំថោះ សប្ដស័ក ព.ស.២៤៥៩')
+    expect(api.formatKhmer('1916-04-12')).toBe('ថ្ងៃពុធ ១០កើត ខែចេត្រ ឆ្នាំរោង អដ្ឋស័ក ព.ស.២៤៥៩')
+  })
+})

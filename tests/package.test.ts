@@ -48,3 +48,26 @@ function invalidCallsAreRejectedByTypes(): void {
   // @ts-expect-error Lunar phases are a restricted union.
   const phase: LunarDay['phase'] = 'full'
 }
+
+test('international helpers expose strict timezone and numbering option types', () => {
+  const options: import('..').TimeZoneOptions = { timeZone: 'Asia/Phnom_Penh' }
+  const formatting: import('..').FormatOptions = { numberingSystem: 'latn' }
+  const api: typeof import('..') = require('..')
+  const date: string = api.toISODate(new Date('2026-04-16T17:00:00Z'), options)
+  const result: LunarDay = api.fromDate(Date.parse('2026-04-16T17:00:00Z'), options)
+  expect(date).toBe('2026-04-17')
+  expect(result.date).toBe(date)
+  expect(api.formatKhmerGregorianDate('2026-04-16', formatting)).toBe('ថ្ងៃទី16 ខែមេសា ឆ្នាំ2026')
+})
+
+function internationalTypesRejectAmbiguousInputs(): void {
+  const api: typeof import('..') = require('..')
+  // @ts-expect-error Explicit timezone is required.
+  api.fromDate(new Date())
+  // @ts-expect-error String timestamps are intentionally excluded.
+  api.toISODate('2026-04-16T00:00:00Z', { timeZone: 'UTC' })
+  // @ts-expect-error Timezone must be a string.
+  api.fromDate(0, { timeZone: 7 })
+  // @ts-expect-error Only the supported digit sets are accepted.
+  api.formatKhmer('2026-04-16', { numberingSystem: 'arab' })
+}

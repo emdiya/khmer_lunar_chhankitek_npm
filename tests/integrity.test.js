@@ -48,15 +48,11 @@ test('mutating returned objects cannot change future lookups', () => {
   expect(api.day(expected.date)).toEqual(expected)
 })
 
-test('decodes the calendar without Node Buffer', () => {
+test('calculates the calendar without Node APIs or data files', () => {
   const exports = {}
   vm.runInNewContext(fs.readFileSync(require.resolve('..'), 'utf8'), {
     exports,
-    require: name => {
-      assert.equal(name, './calendar.json')
-      return require('../calendar.json')
-    },
-    atob: value => Buffer.from(value, 'base64').toString('binary'),
+
   })
   for (const date of ['1900-01-01', '2026-04-16', '2100-12-31']) {
     expect(exports.day(date)).toEqual(api.day(date))
@@ -72,5 +68,32 @@ test.each(['UTC', 'Asia/Phnom_Penh', 'America/New_York', 'Pacific/Apia'])(
       env: { ...process.env, TZ: timezone }, encoding: 'utf8',
     })
     expect(JSON.parse(result)).toEqual(dates.map(api.day))
+  },
+)
+
+// Fingerprint of every original Dart-derived row, with មមីរ corrected to មមី.
+// This preserves exhaustive parity coverage without shipping the lookup data.
+test('all calculated results match the Dart-derived calendar with corrected zodiac spelling', () => {
+  const hash = require('node:crypto').createHash('sha256')
+  for (let year = 1900; year <= 2100; year++)
+    for (const entry of api.year(year)) hash.update(JSON.stringify(entry) + '\n')
+  expect(hash.digest('hex')).toBe('b7344af668e38e496637a7bde1201b8f94dd79ae689c08cb103023fc085d1b0c')
+})
+
+test.each(['day', 'isSilDay', 'isKorDay', 'formatKhmer', 'month', 'year'])(
+  '%s works as the first call with an empty cache and years queried backwards', first => {
+    const exports = {}
+    vm.runInNewContext(fs.readFileSync(require.resolve('..'), 'utf8'), { exports })
+    const args = first === 'month' ? [2100, 12] : first === 'year' ? [2100] : ['2100-12-31']
+    expect(exports[first](...args)).toEqual(api[first](...args))
+    for (const date of ['2100-12-31', '2026-05-02', '1916-04-12', '1900-01-01']) {
+      expect(exports.isSilDay(date)).toBe(api.day(date).isUposatha)
+      expect(exports.isKorDay(date)).toBe(api.day(date).isKorDay)
+      expect(exports.formatKhmer(date)).toBe(api.day(date).formatted)
+      const result = exports.day(date)
+      result.formatted = 'changed'
+      result.lunarMonth.lengthDays = 0
+      expect(exports.day(date)).toEqual(api.day(date))
+    }
   },
 )

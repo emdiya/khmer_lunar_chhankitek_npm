@@ -15,7 +15,7 @@ concurrency:
 jobs:
   publish:
     if: github.repository == 'emdiya/khmer_lunar_chhankitek_npm' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -35,6 +35,7 @@ jobs:
       - run: npm run check:release
       - run: npm test
       - run: npm run test:package
+      - run: npm run test:browser
       - name: Check whether this version is already published
         id: release
         run: node tools/check-release.js --registry

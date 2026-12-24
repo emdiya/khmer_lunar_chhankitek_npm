@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Khmer lunar browser verification</title>
+<pre id="result" data-status="running">Running browser checks…</pre>
+<script src="/index.browser.js"></script>
+<script type="module">
+import api, * as esm from '/index.mjs'
+const result = document.querySelector('#result')
+function check(condition, message) { if (!condition) throw new Error(message) }
+try {
+  check(!('require' in globalThis) && !('exports' in globalThis), 'Browser has no Node globals')
+  check(esm.day === api.day, 'Named and default ESM exports agree')
+  let count = 0
+  for (let year = 1900; year <= 2100; year++) {
+    const esmDays = api.year(year)
+    const globalDays = KhmerLunar.year(year)
+    check(JSON.stringify(esmDays) === JSON.stringify(globalDays), 'Build mismatch in ' + year)
+    count += esmDays.length
+  }
+  check(count === 73414, 'Complete supported range')
+  for (const lib of [api, KhmerLunar]) {
+    check(lib.day('1900-01-01').lunarDay === 1, 'Epoch anchor')
+    check(lib.month(2000, 2).length === 29, 'Gregorian leap day')
+    check(lib.day('2026-06-15').lunarMonth.index === 13, 'Leap lunar month')
+    check(lib.day('2026-05-02').beYear === 2570, 'Buddhist Era rollover')
+    check(lib.formatKhmer('2026-04-16') === 'ថ្ងៃព្រហស្បតិ៍ ១៤រោច ខែចេត្រ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៦៩', 'Khmer output')
+    check(lib.formatKhmerGregorianDate('2026-04-16', { numberingSystem: 'latn' }) === 'ថ្ងៃទី16 ខែមេសា ឆ្នាំ2026', 'Latin digits')
+    check(lib.toISODate(new Date('2026-04-16T17:00:00Z'), { timeZone: 'Asia/Phnom_Penh' }) === '2026-04-17', 'Timezone midnight')
+    check(lib.toISODate(new Date('2026-11-01T06:30:00Z'), { timeZone: 'America/New_York' }) === '2026-11-01', 'DST overlap')
+    let rejected = false
+    try { lib.day('2100-02-29') } catch (error) { rejected = error instanceof RangeError }
+    check(rejected, 'Invalid date rejection')
+  }
+  const moduleURL = new URL('/index.mjs', location.href).href
+  const workerURL = URL.createObjectURL(new Blob([
+    `import {fromDate} from ${JSON.stringify(moduleURL)};postMessage(fromDate(Date.parse('2026-04-16T17:00:00Z'),{timeZone:'Asia/Phnom_Penh'}).date)`
+  ], { type: 'text/javascript' }))
+  const worker = new Worker(workerURL, { type: 'module' })
+  try {
+    const message = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Worker timed out')), 10000)
+      worker.onmessage = event => { clearTimeout(timer); resolve(event.data) }
+      worker.onerror = event => { clearTimeout(timer); reject(new Error(event.message)) }
+    })
+    check(message === '2026-04-17', 'Native module Web Worker')
+  } finally { worker.terminate(); URL.revokeObjectURL(workerURL) }
+  result.dataset.status = 'passed'
+  result.textContent = 'PASS: ' + count + ' dates agree across browser-global and native ESM builds; timezone, digits, and Web Worker checks passed.'
+} catch (error) {
+  result.dataset.status = 'failed'
+  result.textContent = 'FAIL: ' + error.stack
+}
+</script>
+</html>
